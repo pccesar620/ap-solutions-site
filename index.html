@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Solutions — Automação de WhatsApp com IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0B0B0C;
+    --ink:#15161A;
+    --paper:#FAFAF8;
+    --paper-alt:#F2F1EC;
+    --line:#E4E2DA;
+    --gray-500:#7A7A76;
+    --gray-300:#B8B6AE;
+    --green:#0E8F5C;
+    --green-dark:#0A6E47;
+    --green-soft:#E4F5EC;
+    --white:#FFFFFF;
+    --radius-sm:10px;
+    --radius-md:18px;
+    --radius-lg:28px;
+    --shadow-sm:0 2px 10px rgba(11,11,12,0.05);
+    --shadow-md:0 12px 40px rgba(11,11,12,0.08);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--black);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4,.display{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    letter-spacing:-0.02em;
+    color:var(--black);
+  }
+  a{text-decoration:none;color:inherit;}
+  ul{list-style:none;}
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;}
+  .container{max-width:1200px;margin:0 auto;padding:0 32px;}
+  section{position:relative;}
+
+  ::selection{background:var(--green);color:#fff;}
+
+  /* ---------- Reveal on scroll ---------- */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease);}
+  .reveal.is-visible{opacity:1;transform:translateY(0);}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:14px 26px;border-radius:999px;
+    font-weight:600;font-size:15px;
+    transition:transform .35s var(--ease), box-shadow .35s var(--ease), background .3s ease;
+    white-space:nowrap;
+  }
+  .btn-primary{background:var(--black);color:#fff;}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(11,11,12,0.25);}
+  .btn-outline{background:transparent;color:var(--black);border:1.5px solid var(--line);}
+  .btn-outline:hover{border-color:var(--black);transform:translateY(-2px);}
+  .btn-green{background:var(--green);color:#fff;}
+  .btn-green:hover{background:var(--green-dark);transform:translateY(-2px);box-shadow:0 14px 30px rgba(14,143,92,0.3);}
+  .btn-arrow{display:inline-block;transition:transform .35s var(--ease);}
+  .btn:hover .btn-arrow{transform:translate(3px,-3px);}
+
+  /* ---------- Header ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:1000;
+    padding:20px 0;
+    transition:padding .35s var(--ease), background .35s ease, box-shadow .35s ease;
+  }
+  header.scrolled{
+    padding:12px 0;
+    background:rgba(250,250,248,0.85);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    box-shadow:0 1px 0 var(--line);
+  }
+  .nav-wrap{display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;}
+  .logo svg{width:26px;height:26px;}
+  .nav-links{display:flex;gap:36px;}
+  .nav-links a{font-size:14.5px;font-weight:500;color:var(--ink);position:relative;padding-bottom:2px;}
+  .nav-links a::after{
+    content:'';position:absolute;left:0;bottom:-2px;width:0;height:1.5px;background:var(--black);
+    transition:width .3s var(--ease);
+  }
+  .nav-links a:hover::after{width:100%;}
+  .nav-actions{display:flex;align-items:center;gap:12px;}
+  .btn-sm{padding:11px 20px;font-size:13.5px;}
+  .burger{display:none;width:40px;height:40px;align-items:center;justify-content:center;}
+  .burger span, .burger::before, .burger::after{content:'';display:block;width:20px;height:1.5px;background:var(--black);position:relative;transition:.3s;}
+
+  /* ---------- Mobile nav ---------- */
+  .mobile-nav{
+    position:fixed;inset:0;background:var(--paper);z-index:999;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:28px;
+    transform:translateY(-100%);transition:transform .5s var(--ease);
+  }
+  .mobile-nav.open{transform:translateY(0);}
+  .mobile-nav a{font-size:24px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:170px 0 120px;
+    position:relative;overflow:hidden;
+  }
+  .hero-bg-shape{
+    position:absolute;top:-120px;right:-160px;width:640px;height:640px;
+    background:conic-gradient(from 200deg, var(--green-soft), transparent 60%);
+    border-radius:50%;filter:blur(10px);opacity:.9;z-index:0;
+    animation:float 9s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-24px) rotate(6deg);}}
+  .hero-grid{
+    display:grid;grid-template-columns:1.05fr 0.95fr;gap:60px;align-items:center;
+    position:relative;z-index:1;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 16px;border-radius:999px;background:var(--green-soft);color:var(--green-dark);
+    font-size:13px;font-weight:600;margin-bottom:24px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.4);}}
+  .hero h1{
+    font-size:clamp(36px,4.4vw,58px);
+    line-height:1.06;font-weight:800;margin-bottom:22px;
+  }
+  .hero h1 .accent{color:var(--green);}
+  .hero p.sub{
+    font-size:18px;line-height:1.6;color:var(--gray-500);max-width:480px;margin-bottom:36px;
+  }
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:48px;}
+  .hero-stats{display:flex;gap:36px;}
+  .hero-stat b{font-size:26px;font-family:'Plus Jakarta Sans',sans-serif;display:block;}
+  .hero-stat span{font-size:13px;color:var(--gray-500);}
+
+  /* ---------- Hero illustration (signature element) ---------- */
+  .hero-visual{position:relative;height:460px;}
+  .chat-card{
+    position:absolute;background:#fff;border-radius:var(--radius-md);
+    box-shadow:var(--shadow-md);padding:18px;border:1px solid var(--line);
+  }
+  .chat-card.main{width:300px;top:20px;left:40px;z-index:3;animation:floaty 6s ease-in-out infinite;}
+  .chat-card.mini{width:210px;bottom:10px;right:0;z-index:2;animation:floaty 7s ease-in-out infinite .5s;}
+  .chat-card.tag{width:auto;top:0;right:20px;z-index:4;padding:10px 16px;animation:floaty 5s ease-in-out infinite 1s;}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+  .bubble{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start;}
+  .bubble .av{width:28px;height:28px;border-radius:50%;background:var(--paper-alt);flex-shrink:0;}
+  .bubble .av.ai{background:var(--green);}
+  .bubble p{
+    background:var(--paper-alt);padding:9px 13px;border-radius:12px 12px 12px 2px;
+    font-size:12.5px;line-height:1.4;color:var(--ink);
+  }
+  .bubble.me{flex-direction:row-reverse;}
+  .bubble.me p{background:var(--black);color:#fff;border-radius:12px 12px 2px 12px;}
+  .triangle-motif{
+    position:absolute;width:0;height:0;
+    border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:15px solid var(--green);
+    bottom:14px;left:14px;opacity:.85;
+  }
+  .status-tag{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;}
+  .status-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+
+  /* ---------- Section heading ---------- */
+  .section-head{max-width:640px;margin-bottom:56px;}
+  .section-head .eyebrow-line{
+    display:flex;align-items:center;gap:10px;color:var(--gray-500);
+    font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;
+  }
+  .section-head .eyebrow-line::before{content:'';width:24px;height:1.5px;background:var(--green);}
+  .section-head h2{font-size:clamp(28px,3.2vw,40px);font-weight:800;line-height:1.15;}
+  .section-head p{color:var(--gray-500);font-size:16px;margin-top:14px;line-height:1.6;}
+
+  section.py{padding:100px 0;}
+
+  /* ---------- Benefits ---------- */
+  .benefits-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .b-card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius-md);
+    padding:32px 28px;transition:transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s ease;
+  }
+  .b-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-md);border-color:transparent;}
+  .b-icon{
+    width:46px;height:46px;border-radius:12px;background:var(--green-soft);color:var(--green-dark);
+    display:flex;align-items:center;justify-content:center;margin-bottom:20px;font-size:20px;
+  }
+  .b-card h3{font-size:18px;font-weight:700;margin-bottom:10px;}
+  .b-card p{font-size:14.5px;color:var(--gray-500);line-height:1.55;}
+
+  /* ---------- How it works ---------- */
+  .flow-wrap{background:var(--black);border-radius:var(--radius-lg);padding:64px 48px;color:#fff;}
+  .flow-wrap .section-head h2, .flow-wrap .section-head p{color:#fff;}
+  .flow-wrap .section-head p{color:#B8B6AE;}
+  .flow-wrap .eyebrow-line{color:#B8B6AE;}
+  .flow-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;position:relative;}
+  .flow-step{
+    background:#1D1E22;border-radius:var(--radius-sm);padding:22px 16px;text-align:left;
+    transition:transform .4s var(--ease), background .4s ease;position:relative;
+  }
+  .flow-step:hover{transform:translateY(-6px);background:#242529;}
+  .flow-step .n{
+    font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:13px;color:var(--green);
+    margin-bottom:14px;
+  }
+  .flow-step p{font-size:13px;line-height:1.45;color:#D7D6D0;}
+  .flow-connector{
+    position:absolute;top:34px;right:-14px;width:14px;height:1px;background:#3A3B40;display:none;
+  }
+
+  /* ---------- Plans ---------- */
+  .plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch;}
+  .plan-card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius-md);
+    padding:36px 30px;display:flex;flex-direction:column;
+    transition:transform .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .plan-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-md);}
+  .plan-card.featured{
+    background:var(--black);color:#fff;border-color:var(--black);
+    position:relative;transform:scale(1.04);
+  }
+  .plan-card.featured:hover{transform:scale(1.04) translateY(-6px);}
+  .plan-badge{
+    position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    background:var(--green);color:#fff;font-size:12px;font-weight:700;
+    padding:6px 16px;border-radius:999px;
+  }
+  .plan-name{font-size:15px;font-weight:700;color:var(--gray-500);margin-bottom:10px;}
+  .plan-card.featured .plan-name{color:#B8B6AE;}
+  .plan-price{font-family:'Plus Jakarta Sans',sans-serif;font-size:38px;font-weight:800;margin-bottom:4px;}
+  .plan-price span{font-size:14px;font-weight:500;color:var(--gray-500);}
+  .plan-card.featured .plan-price span{color:#B8B6AE;}
+  .plan-desc{font-size:13.5px;color:var(--gray-500);margin-bottom:26px;}
+  .plan-card.featured .plan-desc{color:#B8B6AE;}
+  .plan-features{margin-bottom:30px;flex:1;}
+  .plan-features li{
+    display:flex;align-items:center;gap:10px;font-size:14px;padding:9px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .plan-card.featured .plan-features li{border-bottom:1px solid #2C2D31;}
+  .plan-features li .check{
+    width:16px;height:16px;border-radius:50%;background:var(--green-soft);color:var(--green-dark);
+    display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;
+  }
+  .plan-card.featured .plan-features li .check{background:var(--green);color:#fff;}
+  .plan-card .btn{width:100%;justify-content:center;}
+
+  /* ---------- Clients marquee ---------- */
+  .marquee-wrap{overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+  .marquee-track{display:flex;gap:64px;width:max-content;animation:scroll 26s linear infinite;}
+  @keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  .client-logo{
+    font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:20px;color:var(--gray-300);
+    white-space:nowrap;transition:color .3s ease;
+  }
+  .client-logo:hover{color:var(--black);}
+
+  /* ---------- Testimonials ---------- */
+  .testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .testi-card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius-md);padding:28px;
+    transition:transform .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .testi-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-md);}
+  .stars{color:var(--green);font-size:14px;margin-bottom:14px;letter-spacing:2px;}
+  .testi-card p.quote{font-size:14.5px;line-height:1.6;color:var(--ink);margin-bottom:22px;}
+  .testi-person{display:flex;align-items:center;gap:12px;}
+  .testi-avatar{width:40px;height:40px;border-radius:50%;background:var(--paper-alt);}
+  .testi-person b{font-size:14px;display:block;}
+  .testi-person span{font-size:12.5px;color:var(--gray-500);}
+
+  /* ---------- FAQ ---------- */
+  .faq-list{max-width:760px;}
+  .faq-item{border-bottom:1px solid var(--line);}
+  .faq-q{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:24px 0;font-size:16.5px;font-weight:600;width:100%;text-align:left;
+  }
+  .faq-q .icon{
+    width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;position:relative;transition:transform .4s var(--ease), border-color .3s ease;
+  }
+  .faq-q .icon::before,.faq-q .icon::after{content:'';position:absolute;background:var(--black);transition:transform .3s ease;}
+  .faq-q .icon::before{width:10px;height:1.5px;}
+  .faq-q .icon::after{width:1.5px;height:10px;}
+  .faq-item.open .faq-q .icon{transform:rotate(180deg);border-color:var(--green);}
+  .faq-item.open .faq-q .icon::after{transform:scaleY(0);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .45s var(--ease);}
+  .faq-a-inner{padding-bottom:24px;font-size:14.5px;color:var(--gray-500);line-height:1.6;max-width:640px;}
+
+  /* ---------- CTA final ---------- */
+  .cta-final{
+    background:linear-gradient(135deg,var(--black) 0%,#1a2b23 100%);
+    border-radius:var(--radius-lg);padding:80px 48px;text-align:center;color:#fff;position:relative;overflow:hidden;
+  }
+  .cta-final::before{
+    content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(14,143,92,0.35),transparent 70%);
+    top:-140px;left:-100px;
+  }
+  .cta-final h2{color:#fff;font-size:clamp(28px,3.6vw,42px);font-weight:800;margin-bottom:18px;position:relative;}
+  .cta-final p{color:#C7C6C0;font-size:16px;margin-bottom:36px;position:relative;}
+  .cta-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;}
+
+  /* ---------- Footer ---------- */
+  footer{padding:70px 0 34px;border-top:1px solid var(--line);}
+  .footer-grid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:40px;margin-bottom:56px;}
+  .footer-col h4{font-size:13.5px;font-weight:700;margin-bottom:18px;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;}
+  .footer-col ul li{margin-bottom:11px;}
+  .footer-col a{font-size:14.5px;color:var(--ink);transition:color .3s ease;}
+  .footer-col a:hover{color:var(--green);}
+  .footer-brand p{font-size:14px;color:var(--gray-500);margin-top:14px;max-width:280px;line-height:1.6;}
+  .footer-social{display:flex;gap:10px;margin-top:20px;}
+  .footer-social a{
+    width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;
+    justify-content:center;font-size:13px;transition:all .3s ease;
+  }
+  .footer-social a:hover{background:var(--black);color:#fff;border-color:var(--black);}
+  .footer-bottom{
+    display:flex;justify-content:space-between;align-items:center;padding-top:28px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--gray-500);flex-wrap:wrap;gap:12px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:900px){
+    .nav-links,.nav-actions{display:none;}
+    .burger{display:flex;}
+    .hero-grid{grid-template-columns:1fr;}
+    .hero-visual{height:340px;margin-top:20px;}
+    .benefits-grid,.plans-grid,.testi-grid{grid-template-columns:1fr 1fr;}
+    .flow-steps{grid-template-columns:repeat(3,1fr);}
+    .footer-grid{grid-template-columns:1fr 1fr;}
+    .plan-card.featured{transform:scale(1);}
+  }
+  @media (max-width:600px){
+    .container{padding:0 20px;}
+    .hero{padding:130px 0 80px;}
+    .benefits-grid,.plans-grid,.testi-grid,.footer-grid{grid-template-columns:1fr;}
+    .flow-steps{grid-template-columns:1fr 1fr;}
+    .hero-stats{flex-wrap:wrap;gap:24px;}
+    .flow-wrap{padding:40px 24px;}
+    .cta-final{padding:56px 24px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header id="header">
+  <div class="container nav-wrap">
+    <a href="#inicio" class="logo">
+      <svg viewBox="0 0 100 100" fill="none"><path d="M50 8 L92 88 H74 L50 40 L26 88 H8 Z" fill="#0B0B0C"/></svg>
+      AP Solutions
+    </a>
+    <nav class="nav-links">
+      <a href="#inicio">Início</a>
+      <a href="#solucoes">Soluções</a>
+      <a href="#planos">Planos</a>
+      <a href="#clientes">Clientes</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="https://wa.me/5599999999999" target="_blank" class="btn btn-outline btn-sm">Falar com um atendente</a>
+      <a href="https://wa.me/5599999999999?text=Gostaria%20de%20um%20orcamento" target="_blank" class="btn btn-primary btn-sm">Pedir orçamento <span class="btn-arrow">↗</span></a>
+    </div>
+    <button class="burger" id="burgerBtn" aria-label="Abrir menu">
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile nav -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#inicio">Início</a>
+  <a href="#solucoes">Soluções</a>
+  <a href="#planos">Planos</a>
+  <a href="#clientes">Clientes</a>
+  <a href="#faq">FAQ</a>
+  <a href="#contato">Contato</a>
+  <a href="https://wa.me/5599999999999?text=Gostaria%20de%20um%20orcamento" target="_blank" class="btn btn-primary" style="margin-top:16px;">Pedir orçamento</a>
+</div>
+
+<!-- Hero -->
+<section class="hero" id="inicio">
+  <div class="hero-bg-shape"></div>
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow reveal"><span class="dot"></span> IA para atendimento no WhatsApp</div>
+      <h1 class="reveal">Automatize seu atendimento no <span class="accent">WhatsApp</span> com Inteligência Artificial.</h1>
+      <p class="sub reveal">Atenda clientes 24 horas por dia, reduza custos e aumente suas vendas utilizando automação inteligente — sem perder o toque humano.</p>
+      <div class="hero-actions reveal">
+        <a href="https://wa.me/5599999999999?text=Gostaria%20de%20uma%20demonstracao" target="_blank" class="btn btn-primary">Solicitar demonstração <span class="btn-arrow">↗</span></a>
+        <a href="https://wa.me/5599999999999?text=Gostaria%20de%20um%20orcamento" target="_blank" class="btn btn-outline">Pedir orçamento</a>
+      </div>
+      <div class="hero-stats reveal">
+        <div class="hero-stat"><b class="counter" data-target="300">0</b><span>Empresas atendidas</span></div>
+        <div class="hero-stat"><b class="counter" data-target="24">0</b><span>Horas de atendimento</span></div>
+        <div class="hero-stat"><b class="counter" data-target="98">0</b><span>% de satisfação</span></div>
+      </div>
+    </div>
+    <div class="hero-visual reveal">
+      <div class="chat-card tag">
+        <div class="status-tag"><span class="dot"></span> IA respondendo em tempo real</div>
+      </div>
+      <div class="chat-card main">
+        <div class="bubble me"><p>Oi! Quero saber sobre os planos.</p></div>
+        <div class="bubble"><div class="av ai"></div><p>Claro! Temos 3 planos — posso te mostrar o que se encaixa melhor no seu volume de atendimentos.</p></div>
+        <div class="bubble me"><p>Perfeito, manda aí 👍</p></div>
+      </div>
+      <div class="chat-card mini">
+        <div class="bubble"><div class="av ai"></div><p>Agendamento confirmado para quinta às 14h ✅</p></div>
+      </div>
+      <div class="triangle-motif"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Benefícios -->
+<section class="py" id="solucoes">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow-line">Benefícios</div>
+      <h2>Tudo que você precisa para escalar o atendimento</h2>
+      <p>Uma plataforma completa que une automação, inteligência artificial e integração com as ferramentas que sua empresa já usa.</p>
+    </div>
+    <div class="benefits-grid">
+      <div class="b-card reveal"><div class="b-icon">✓</div><h3>Atendimento 24 horas</h3><p>Sua empresa nunca fecha as portas para o cliente — a IA responde a qualquer hora do dia.</p></div>
+      <div class="b-card reveal"><div class="b-icon">✦</div><h3>IA Humanizada</h3><p>Conversas naturais e contextuais, que entendem a intenção do cliente sem parecer um robô.</p></div>
+      <div class="b-card reveal"><div class="b-icon">◷</div><h3>Agendamento automático</h3><p>Marcações e confirmações direto no WhatsApp, sem intervenção manual da sua equipe.</p></div>
+      <div class="b-card reveal"><div class="b-icon">⇄</div><h3>Integração com CRM</h3><p>Conecte com os principais CRMs do mercado e mantenha tudo centralizado.</p></div>
+      <div class="b-card reveal"><div class="b-icon">▤</div><h3>Relatórios inteligentes</h3><p>Métricas de atendimento, conversão e satisfação em tempo real.</p></div>
+      <div class="b-card reveal"><div class="b-icon">▽</div><h3>Redução de custos</h3><p>Diminua a necessidade de uma equipe grande de atendimento sem perder qualidade.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Como funciona -->
+<section class="py">
+  <div class="container">
+    <div class="flow-wrap reveal">
+      <div class="section-head">
+        <div class="eyebrow-line">Como funciona</div>
+        <h2>Do primeiro "oi" até o atendimento concluído</h2>
+        <p>Um fluxo pensado para resolver rápido — e escalar para um humano quando for preciso.</p>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="n">01</div><p>Cliente envia mensagem no WhatsApp</p></div>
+        <div class="flow-step"><div class="n">02</div><p>IA responde instantaneamente</p></div>
+        <div class="flow-step"><div class="n">03</div><p>IA identifica a necessidade</p></div>
+        <div class="flow-step"><div class="n">04</div><p>Agenda o atendimento</p></div>
+        <div class="flow-step"><div class="n">05</div><p>Envia a confirmação</p></div>
+        <div class="flow-step"><div class="n">06</div><p>Encaminha para humano se necessário</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Planos -->
+<section class="py" id="planos">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow-line">Planos</div>
+      <h2>Um plano para cada momento do seu negócio</h2>
+      <p>Comece pequeno e escale conforme sua operação cresce — sem burocracia.</p>
+    </div>
+    <div class="plans-grid">
+      <div class="plan-card reveal">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price">R$ 197<span>/mês</span></div>
+        <div class="plan-desc">Ideal para quem está começando a automatizar o atendimento.</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Até 500 atendimentos</li>
+          <li><span class="check">✓</span> IA básica</li>
+          <li><span class="check">✓</span> Integração com WhatsApp</li>
+        </ul>
+        <a href="https://wa.me/5599999999999?text=Quero%20assinar%20o%20plano%20Starter" target="_blank" class="btn btn-outline">Assinar</a>
+      </div>
+      <div class="plan-card featured reveal">
+        <div class="plan-badge">Mais popular</div>
+        <div class="plan-name">Professional</div>
+        <div class="plan-price">R$ 497<span>/mês</span></div>
+        <div class="plan-desc">Para empresas que já têm volume e querem escalar com inteligência.</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> IA avançada</li>
+          <li><span class="check">✓</span> Integrações</li>
+          <li><span class="check">✓</span> CRM</li>
+          <li><span class="check">✓</span> Relatórios</li>
+        </ul>
+        <a href="https://wa.me/5599999999999?text=Quero%20assinar%20o%20plano%20Professional" target="_blank" class="btn btn-green">Assinar</a>
+      </div>
+      <div class="plan-card reveal">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price">Sob consulta</div>
+        <div class="plan-desc">Estrutura dedicada para operações de missão crítica.</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Atendimentos ilimitados</li>
+          <li><span class="check">✓</span> API</li>
+          <li><span class="check">✓</span> Multiusuários</li>
+          <li><span class="check">✓</span> Dashboard</li>
+          <li><span class="check">✓</span> Personalização</li>
+        </ul>
+        <a href="https://wa.me/5599999999999?text=Quero%20solicitar%20orcamento%20Enterprise" target="_blank" class="btn btn-outline">Solicitar orçamento</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Clientes -->
+<section class="py" id="clientes">
+  <div class="container">
+    <div class="section-head reveal" style="margin-bottom:40px;">
+      <div class="eyebrow-line">Clientes</div>
+      <h2>Empresas que confiam na AP Solutions</h2>
+    </div>
+  </div>
+  <div class="marquee-wrap">
+    <div class="marquee-track" id="marqueeTrack">
+      <span class="client-logo">Norteflex</span>
+      <span class="client-logo">Vetta Corp</span>
+      <span class="client-logo">Bluepine</span>
+      <span class="client-logo">Aurora Health</span>
+      <span class="client-logo">Marca Studio</span>
+      <span class="client-logo">Cintra Log</span>
+      <span class="client-logo">Praxis Legal</span>
+      <span class="client-logo">Nortec</span>
+    </div>
+  </div>
+</section>
+
+<!-- Depoimentos -->
+<section class="py">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow-line">Depoimentos</div>
+      <h2>Resultado real, contado por quem usa</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="quote">Reduzimos o tempo de resposta de horas para segundos. O time ficou livre para focar em atendimentos mais complexos.</p>
+        <div class="testi-person"><div class="testi-avatar"></div><div><b>Camila Duarte</b><span>Operações, Bluepine</span></div></div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="quote">A implantação foi rápida e a IA já entende praticamente tudo que os clientes perguntam no dia a dia.</p>
+        <div class="testi-person"><div class="testi-avatar"></div><div><b>Rafael Nogueira</b><span>Fundador, Norteflex</span></div></div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="quote">Os relatórios nos deram visibilidade que nunca tivemos sobre o atendimento. Decisão fácil de renovar.</p>
+        <div class="testi-person"><div class="testi-avatar"></div><div><b>Juliana Prado</b><span>CX, Aurora Health</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="py" id="faq">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow-line">FAQ</div>
+      <h2>Perguntas frequentes</h2>
+    </div>
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <button class="faq-q"><span>Quanto tempo leva a implantação?</span><span class="icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Em média de 3 a 7 dias úteis, dependendo da complexidade das integrações necessárias.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Posso integrar com meu CRM?</span><span class="icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Sim. Suportamos integração com os principais CRMs do mercado, além de conexão via API para sistemas próprios.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Funciona 24 horas por dia?</span><span class="icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Sim, a IA atende continuamente, e você define as regras para quando um atendimento deve ser encaminhado a um humano.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Posso cancelar quando quiser?</span><span class="icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Sim, os planos Starter e Professional não têm fidelidade e podem ser cancelados a qualquer momento.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA final -->
+<section class="py" id="contato">
+  <div class="container">
+    <div class="cta-final reveal">
+      <h2>Pronto para automatizar seu atendimento?</h2>
+      <p>Fale com nosso time e veja como a AP Solutions pode transformar o atendimento da sua empresa.</p>
+      <div class="cta-actions">
+        <a href="https://wa.me/5599999999999" target="_blank" class="btn btn-green">Falar com um especialista <span class="btn-arrow">↗</span></a>
+        <a href="https://wa.me/5599999999999?text=Gostaria%20de%20um%20orcamento" target="_blank" class="btn btn-outline" style="border-color:#3A3B40;color:#fff;">Solicitar orçamento</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#inicio" class="logo">
+          <svg viewBox="0 0 100 100" fill="none"><path d="M50 8 L92 88 H74 L50 40 L26 88 H8 Z" fill="#0B0B0C"/></svg>
+          AP Solutions
+        </a>
+        <p>Automação de atendimento no WhatsApp com Inteligência Artificial, para empresas que querem escalar sem perder qualidade.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram">IG</a>
+          <a href="#" aria-label="LinkedIn">in</a>
+          <a href="https://wa.me/5599999999999" aria-label="WhatsApp">WA</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Menu</h4>
+        <ul>
+          <li><a href="#inicio">Início</a></li>
+          <li><a href="#solucoes">Soluções</a></li>
+          <li><a href="#planos">Planos</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contato</h4>
+        <ul>
+          <li><a href="https://wa.me/5599999999999">(99) 99999-9999</a></li>
+          <li><a href="mailto:contato@apsolutions.com.br">contato@apsolutions.com.br</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Endereço</h4>
+        <ul>
+          <li><a href="#">Av. Paulista, 1000 — São Paulo, SP</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 AP Solutions. Todos os direitos reservados.</span>
+      <span>Feito com automação inteligente 💬</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Sticky header
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Mobile nav toggle
+  const burgerBtn = document.getElementById('burgerBtn');
+  const mobileNav = document.getElementById('mobileNav');
+  burgerBtn.addEventListener('click', () => mobileNav.classList.toggle('open'));
+  mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileNav.classList.remove('open')));
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Animated counters
+  const counters = document.querySelectorAll('.counter');
+  const counterIo = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.dataset.target, 10);
+        let cur = 0;
+        const step = Math.max(1, Math.round(target / 40));
+        const tick = () => {
+          cur += step;
+          if (cur >= target) { el.textContent = target; return; }
+          el.textContent = cur;
+          requestAnimationFrame(tick);
+        };
+        tick();
+        counterIo.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => counterIo.observe(c));
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(openItem => {
+        openItem.classList.remove('open');
+        openItem.querySelector('.faq-a').style.maxHeight = null;
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+
+  // Duplicate marquee content for seamless loop
+  const track = document.getElementById('marqueeTrack');
+  track.innerHTML += track.innerHTML;
+</script>
+
+</body>
+</html>
